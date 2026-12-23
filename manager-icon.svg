@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="104" fill="#2563eb"/>
+  <rect x="32" y="32" width="448" height="448" rx="84" fill="#1e3a8a"/>
+  <text x="256" y="218" text-anchor="middle" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="112" letter-spacing="4">SKY1</text>
+  <text x="256" y="302" text-anchor="middle" fill="#93c5fd" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="58" letter-spacing="4">MANAGER</text>
+  <rect x="146" y="352" width="220" height="16" rx="8" fill="#38bdf8"/>
+</svg>

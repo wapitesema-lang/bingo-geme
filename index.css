@@ -1,0 +1,381 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  body {
+    background-color: #ffffff;
+    color: #0f172a;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+.font-display {
+  font-family: 'Outfit', 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+.font-mono-num {
+  font-family: 'Plus Jakarta Sans', 'Outfit', system-ui, -apple-system, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Cross-browser locked viewport shell (works without dvh/svh support on all browsers) */
+.play-bingo-locked-shell {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  background-color: #ffffff;
+  color: #0f172a;
+}
+
+.play-bingo-pane {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  -webkit-flex: 1 1 0%;
+  flex: 1 1 0%;
+  min-height: 0;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  background-color: #ffffff;
+}
+
+.play-bingo-fixed-top {
+  -webkit-flex: 0 0 auto;
+  flex: 0 0 auto;
+  background-color: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.play-bingo-cards-scroll {
+  -webkit-flex: 0 1 auto;
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: 205px;
+  width: 100%;
+  overflow-y: auto;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-x pan-y;
+  background-color: #ffffff;
+  padding: 6px 6px 6px 6px;
+  scrollbar-width: thin;
+  scrollbar-color: #94a3b8 transparent;
+}
+
+.play-bingo-cards-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.play-bingo-cards-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.play-bingo-cards-scroll::-webkit-scrollbar-thumb {
+  background-color: #94a3b8;
+  border-radius: 9999px;
+}
+
+.play-bingo-cards-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: #64748b;
+}
+
+.play-bingo-cards-box {
+  display: inline-block;
+  min-width: 100%;
+  width: max-content;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 4px;
+  background-color: #f8fafc;
+  box-sizing: border-box;
+}
+
+.play-bingo-cards-grid {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(21, minmax(31px, 1fr));
+  gap: 3px;
+}
+
+.play-bingo-card-btn {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+  width: 100%;
+  height: 28px;
+  padding: 0 2px;
+  border-radius: 4px;
+  font-family: 'Plus Jakarta Sans', 'Outfit', system-ui, -apple-system, sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  -webkit-text-stroke: 0.25px currentColor;
+  paint-order: stroke fill;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.play-bingo-controls-row {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-wrap: wrap;
+  flex-wrap: wrap;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.play-bingo-bet-group {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-wrap: wrap;
+  flex-wrap: wrap;
+  -webkit-align-items: center;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.play-bingo-actions-group {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-wrap: nowrap;
+  flex-wrap: nowrap;
+  -webkit-align-items: center;
+  align-items: center;
+  gap: 6px;
+}
+
+.play-bingo-action-btn {
+  display: -webkit-inline-flex;
+  display: inline-flex;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1;
+  color: #ffffff;
+  white-space: nowrap;
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
+  cursor: pointer;
+  border: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.play-bingo-balls-row {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-wrap: nowrap;
+  flex-wrap: nowrap;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 2px 4px;
+}
+
+.play-bingo-ball {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  background-color: #000000;
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 2.5px #000000, 0 2px 6px rgba(0, 0, 0, 0.22);
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
+}
+
+.play-bingo-ball-num {
+  font-family: 'Plus Jakarta Sans', 'Outfit', system-ui, -apple-system, sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+@media (min-width: 390px) {
+  .play-bingo-balls-row {
+    gap: 8px;
+    min-height: 60px;
+  }
+  .play-bingo-ball {
+    width: 48px;
+    height: 48px;
+  }
+  .play-bingo-action-btn {
+    font-size: 12px;
+    padding: 0 11px;
+  }
+}
+
+@media (min-width: 640px) {
+  .play-bingo-cards-scroll {
+    max-height: 210px;
+    padding: 6px 2px 6px 10px;
+  }
+  .play-bingo-cards-box {
+    padding: 3px;
+  }
+  .play-bingo-cards-grid {
+    grid-template-columns: repeat(21, minmax(27px, 1fr));
+    gap: 3px;
+  }
+  .play-bingo-card-btn {
+    height: 29px;
+    font-size: 10.5px;
+    -webkit-text-stroke: 0.3px currentColor;
+  }
+  .play-bingo-balls-row {
+    gap: 10px;
+    min-height: 72px;
+    padding: 3px 4px;
+  }
+  .play-bingo-ball {
+    width: 56px;
+    height: 56px;
+    border: 2px solid #ffffff;
+    box-shadow: 0 0 0 3px #000000, 0 3px 8px rgba(0, 0, 0, 0.24);
+  }
+  .play-bingo-action-btn {
+    height: 34px;
+    padding: 0 13px;
+    font-size: 12.5px;
+  }
+}
+
+@media (min-width: 768px) {
+  .play-bingo-cards-scroll {
+    width: 87%;
+    max-width: 87%;
+    max-height: 214px;
+    overflow-x: hidden;
+    padding: 6px 2px 6px 8px;
+  }
+  .play-bingo-cards-box {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    padding: 3px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 6px;
+  }
+  .play-bingo-cards-grid {
+    grid-template-columns: repeat(21, minmax(0, 1fr));
+    gap: 3px;
+  }
+  .play-bingo-card-btn {
+    height: 31px;
+    font-size: 11px;
+    -webkit-text-stroke: 0.3px currentColor;
+  }
+  .play-bingo-controls-row {
+    -webkit-flex-wrap: nowrap;
+    flex-wrap: nowrap;
+  }
+  .play-bingo-bet-group {
+    -webkit-flex-wrap: nowrap;
+    flex-wrap: nowrap;
+    gap: 10px;
+  }
+  .play-bingo-actions-group {
+    margin-left: auto;
+    -webkit-flex-shrink: 0;
+    flex-shrink: 0;
+    gap: 6px;
+  }
+  .play-bingo-balls-row {
+    min-height: 80px;
+  }
+  .play-bingo-ball {
+    width: 62px;
+    height: 62px;
+    border: 2.5px solid #ffffff;
+    box-shadow: 0 0 0 3px #000000, 0 3px 9px rgba(0, 0, 0, 0.25);
+  }
+}
+
+@media (min-width: 1024px) {
+  .play-bingo-cards-scroll {
+    max-height: 226px;
+  }
+  .play-bingo-cards-grid {
+    grid-template-columns: repeat(21, minmax(0, 1fr));
+    gap: 3px;
+  }
+  .play-bingo-card-btn {
+    height: 33px;
+    font-size: 13px;
+    -webkit-text-stroke: 0.35px currentColor;
+  }
+  .play-bingo-balls-row {
+    min-height: 84px;
+  }
+  .play-bingo-ball {
+    width: 66px;
+    height: 66px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .play-bingo-cards-scroll {
+    max-height: 238px;
+  }
+  .play-bingo-cards-grid {
+    grid-template-columns: repeat(21, minmax(0, 1fr));
+    gap: 3px;
+  }
+  .play-bingo-card-btn {
+    height: 35px;
+    font-size: 15px;
+    -webkit-text-stroke: 0.4px currentColor;
+  }
+  .play-bingo-balls-row {
+    min-height: 88px;
+  }
+  .play-bingo-ball {
+    width: 68px;
+    height: 68px;
+  }
+}
+

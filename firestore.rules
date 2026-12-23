@@ -1,0 +1,318 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---- Reusable Hardened Primitives ----
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'wapitesema@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidUsername(u) {
+      return u is string && u.size() >= 2 && u.size() <= 32 && u.matches('^[a-z0-9_.-]+$');
+    }
+
+    function isValidDateKey(k) {
+      return k is string && k.size() == 10 && k.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isNonNegNumber(v) {
+      return (v is int || v is float) && v >= 0;
+    }
+
+    function isPosNumber(v) {
+      return (v is int || v is float) && v > 0;
+    }
+
+    function isAssignedOperatorData(opData) {
+      return isVerifiedUser() &&
+        opData.ownerEmail is string &&
+        opData.ownerEmail.size() > 0 &&
+        opData.ownerEmail == request.auth.token.email;
+    }
+
+    function isAssignedActiveParent(username) {
+      return isVerifiedUser() &&
+        exists(/databases/$(database)/documents/operators/$(username)) &&
+        isAssignedOperatorData(get(/databases/$(database)/documents/operators/$(username)).data) &&
+        get(/databases/$(database)/documents/operators/$(username)).data.status == 'active';
+    }
+
+    function isAssignedParent(username) {
+      return isVerifiedUser() &&
+        exists(/databases/$(database)/documents/operators/$(username)) &&
+        isAssignedOperatorData(get(/databases/$(database)/documents/operators/$(username)).data);
+    }
+
+    // ---- Validation Blueprints ----
+    function isValidAdmin(data) {
+      return data.keys().hasAll(['email', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'createdAt']) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 120 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidGameConfig(data) {
+      return data.keys().hasAll(['globalLocked', 'notice', 'stakeAmount', 'commissionPercent', 'updatedAt', 'updatedBy']) &&
+        data.keys().hasOnly(['globalLocked', 'notice', 'stakeAmount', 'commissionPercent', 'updatedAt', 'updatedBy']) &&
+        data.globalLocked is bool &&
+        data.notice is string && data.notice.size() <= 200 &&
+        isNonNegNumber(data.stakeAmount) && data.stakeAmount <= 1000000 &&
+        isNonNegNumber(data.commissionPercent) && data.commissionPercent <= 100 &&
+        data.updatedAt is timestamp &&
+        isValidId(data.updatedBy);
+    }
+
+    function isValidOperator(data, usernameDocId) {
+      return data.keys().hasAll([
+          'username', 'displayName', 'ownerEmail', 'balance', 'status',
+          'totalCredited', 'totalDeducted', 'totalGameFees', 'totalBetHandled',
+          'gamesCount', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'username', 'displayName', 'ownerEmail', 'balance', 'status',
+          'totalCredited', 'totalDeducted', 'totalGameFees', 'totalBetHandled',
+          'gamesCount', 'createdAt', 'updatedAt', 'lastActiveAt'
+        ]) &&
+        isValidUsername(data.username) &&
+        data.username == usernameDocId &&
+        data.displayName is string && data.displayName.size() <= 60 &&
+        data.ownerEmail is string && data.ownerEmail.size() <= 120 &&
+        isNonNegNumber(data.balance) && data.balance <= 1000000000 &&
+        data.status in ['active', 'blocked'] &&
+        isNonNegNumber(data.totalCredited) &&
+        isNonNegNumber(data.totalDeducted) &&
+        isNonNegNumber(data.totalGameFees) &&
+        isNonNegNumber(data.totalBetHandled) &&
+        data.gamesCount is int && data.gamesCount >= 0 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp &&
+        (!('lastActiveAt' in data) || data.lastActiveAt is timestamp);
+    }
+
+    function isValidTransaction(data, usernameDocId) {
+      return data.keys().hasAll(['username', 'type', 'amount', 'balanceAfter', 'note', 'actorUid', 'createdAt']) &&
+        data.keys().hasOnly(['username', 'type', 'amount', 'balanceAfter', 'note', 'actorUid', 'createdAt']) &&
+        isValidUsername(data.username) &&
+        data.username == usernameDocId &&
+        data.type in ['credit', 'deduct', 'game_fee'] &&
+        isPosNumber(data.amount) && data.amount <= 1000000000 &&
+        isNonNegNumber(data.balanceAfter) && data.balanceAfter <= 1000000000 &&
+        data.note is string && data.note.size() <= 200 &&
+        isValidId(data.actorUid) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidGameHistory(data, usernameDocId, historyDocId) {
+      return data.keys().hasAll([
+          'id', 'username', 'playedAt', 'cartelaCount', 'stakeAmount',
+          'commissionPercent', 'calledCount', 'winnerCardNumber',
+          'ownerUid', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'username', 'playedAt', 'cartelaCount', 'stakeAmount',
+          'commissionPercent', 'calledCount', 'winnerCardNumber',
+          'ownerUid', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.id == historyDocId &&
+        isValidUsername(data.username) &&
+        data.username == usernameDocId &&
+        data.playedAt is string && data.playedAt.size() >= 10 && data.playedAt.size() <= 40 &&
+        data.cartelaCount is int && data.cartelaCount >= 0 && data.cartelaCount <= 10000 &&
+        isNonNegNumber(data.stakeAmount) && data.stakeAmount <= 1000000 &&
+        isNonNegNumber(data.commissionPercent) && data.commissionPercent <= 100 &&
+        data.calledCount is int && data.calledCount >= 0 && data.calledCount <= 75 &&
+        (data.winnerCardNumber == null || (data.winnerCardNumber is int && data.winnerCardNumber > 0)) &&
+        isValidId(data.ownerUid) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidDailyLedger(data, usernameDocId, dateKeyDocId) {
+      return data.keys().hasAll(['dateKey', 'username', 'games', 'playersBet', 'playersWon', 'houseProfit', 'updatedAt']) &&
+        data.keys().hasOnly(['dateKey', 'username', 'games', 'playersBet', 'playersWon', 'houseProfit', 'updatedAt']) &&
+        isValidDateKey(data.dateKey) &&
+        data.dateKey == dateKeyDocId &&
+        isValidUsername(data.username) &&
+        data.username == usernameDocId &&
+        data.games is int && data.games >= 1 &&
+        isNonNegNumber(data.playersBet) &&
+        isNonNegNumber(data.playersWon) &&
+        isNonNegNumber(data.houseProfit) &&
+        data.updatedAt is timestamp;
+    }
+
+    // ---- Admins Allowlist ----
+    match /admins/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && (isAdmin() || request.auth.uid == uid);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(uid) && isValidAdmin(incoming()) && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(uid);
+    }
+
+    // ---- Remote Game Config ----
+    match /config/{configId} {
+      allow get: if isVerifiedUser() && isValidId(configId) && configId == 'game';
+      allow list: if false;
+      allow create, update: if isAdmin() &&
+        isValidId(configId) &&
+        configId == 'game' &&
+        isValidGameConfig(incoming()) &&
+        incoming().updatedAt == request.time &&
+        incoming().updatedBy == request.auth.uid;
+      allow delete: if false;
+    }
+
+    // ---- Operators & Real-Time Balances ----
+    match /operators/{username} {
+      allow get: if isVerifiedUser() && isValidUsername(username) && (isAdmin() || isAssignedOperatorData(existing()));
+      allow list: if isAdmin() || isAssignedOperatorData(existing());
+
+      allow create: if isAdmin() &&
+        isValidUsername(username) &&
+        isValidOperator(incoming(), username) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidUsername(username) &&
+        isValidOperator(incoming(), username) &&
+        incoming().username == existing().username &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          // Tier 1: Manager/Admin full control over balance, status, displayName, and ownerEmail
+          (
+            isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName', 'ownerEmail', 'balance', 'status',
+              'totalCredited', 'totalDeducted', 'totalGameFees',
+              'totalBetHandled', 'gamesCount', 'lastActiveAt', 'updatedAt'
+            ])
+          ) ||
+          // Tier 2: Assigned active operator can ONLY deduct balance atomically for a game round
+          (
+            isAssignedOperatorData(existing()) &&
+            existing().status == 'active' &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'balance', 'totalGameFees', 'totalBetHandled',
+              'gamesCount', 'lastActiveAt', 'updatedAt'
+            ]) &&
+            incoming().balance <= existing().balance &&
+            incoming().totalGameFees >= existing().totalGameFees &&
+            incoming().totalBetHandled >= existing().totalBetHandled &&
+            incoming().gamesCount == existing().gamesCount + 1
+          )
+        );
+
+      allow delete: if isAdmin() && isValidUsername(username);
+
+      // ---- Immutable Financial Transactions Subcollection ----
+      match /transactions/{txId} {
+        allow get: if isVerifiedUser() && isValidUsername(username) && isValidId(txId) && (isAdmin() || isAssignedParent(username));
+        allow list: if isAdmin() || isAssignedParent(username);
+
+        allow create: if isVerifiedUser() &&
+          isValidUsername(username) &&
+          isValidId(txId) &&
+          isValidTransaction(incoming(), username) &&
+          incoming().actorUid == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          existsAfter(/databases/$(database)/documents/operators/$(username)) &&
+          getAfter(/databases/$(database)/documents/operators/$(username)).data.balance == incoming().balanceAfter &&
+          (
+            isAdmin() ||
+            (incoming().type == 'game_fee' && isAssignedActiveParent(username))
+          );
+
+        allow update: if false;
+        allow delete: if false;
+      }
+
+      // ---- Persistent Game History Subcollection ----
+      match /history/{historyId} {
+        allow get: if isVerifiedUser() && isValidUsername(username) && isValidId(historyId) && (isAdmin() || isAssignedParent(username));
+        allow list: if isAdmin() || isAssignedParent(username);
+
+        allow create: if isVerifiedUser() &&
+          isValidUsername(username) &&
+          isValidId(historyId) &&
+          isValidGameHistory(incoming(), username, historyId) &&
+          incoming().ownerUid == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          (isAdmin() || isAssignedActiveParent(username));
+
+        allow update: if isVerifiedUser() &&
+          isValidUsername(username) &&
+          isValidId(historyId) &&
+          isValidGameHistory(incoming(), username, historyId) &&
+          incoming().id == existing().id &&
+          incoming().username == existing().username &&
+          incoming().ownerUid == existing().ownerUid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['calledCount', 'winnerCardNumber', 'updatedAt']) &&
+          (isAdmin() || isAssignedActiveParent(username));
+
+        allow delete: if isAdmin() && isValidUsername(username) && isValidId(historyId);
+      }
+
+      // ---- Permanent Non-Decreasing Daily Accounting Ledger ----
+      match /daily_ledger/{dateKey} {
+        allow get: if isVerifiedUser() && isValidUsername(username) && isValidDateKey(dateKey) && (isAdmin() || isAssignedParent(username));
+        allow list: if isAdmin() || isAssignedParent(username);
+
+        allow create: if isVerifiedUser() &&
+          isValidUsername(username) &&
+          isValidDateKey(dateKey) &&
+          isValidDailyLedger(incoming(), username, dateKey) &&
+          incoming().updatedAt == request.time &&
+          (isAdmin() || isAssignedActiveParent(username));
+
+        allow update: if isVerifiedUser() &&
+          isValidUsername(username) &&
+          isValidDateKey(dateKey) &&
+          isValidDailyLedger(incoming(), username, dateKey) &&
+          incoming().dateKey == existing().dateKey &&
+          incoming().username == existing().username &&
+          incoming().updatedAt == request.time &&
+          incoming().games >= existing().games &&
+          incoming().playersBet >= existing().playersBet &&
+          incoming().playersWon >= existing().playersWon &&
+          incoming().houseProfit >= existing().houseProfit &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['games', 'playersBet', 'playersWon', 'houseProfit', 'updatedAt']) &&
+          (isAdmin() || isAssignedActiveParent(username));
+
+        allow delete: if false;
+      }
+    }
+  }
+}

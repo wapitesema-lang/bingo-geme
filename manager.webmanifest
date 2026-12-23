@@ -1,0 +1,32 @@
+{
+  "id": "/manager",
+  "name": "SKY1 Manager",
+  "short_name": "SKY1 Mgr",
+  "description": "SKY1 Account Manager mobile app for balances, users, and remote game control.",
+  "theme_color": "#2563eb",
+  "background_color": "#f8fafc",
+  "display": "standalone",
+  "orientation": "portrait",
+  "start_url": "/manager",
+  "scope": "/manager",
+  "icons": [
+    {
+      "src": "/manager-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/manager-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/manager-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

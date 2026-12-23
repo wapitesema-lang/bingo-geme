@@ -1,0 +1,329 @@
+{
+  "entities": {
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Authorized Firebase administrator account.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 120,
+          "description": "Verified administrator email."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin was added."
+        }
+      },
+      "required": ["email", "createdAt"]
+    },
+    "GameConfig": {
+      "title": "GameConfig",
+      "description": "Global remote game controls managed by the Account Manager.",
+      "type": "object",
+      "properties": {
+        "globalLocked": {
+          "type": "boolean",
+          "description": "When true, all games are paused remotely."
+        },
+        "notice": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Optional notice displayed when paused."
+        },
+        "stakeAmount": {
+          "type": "number",
+          "description": "Default bet amount per cartela in Birr."
+        },
+        "commissionPercent": {
+          "type": "number",
+          "description": "Default house cut percentage (0-100)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of admin who updated the config."
+        }
+      },
+      "required": ["globalLocked", "notice", "stakeAmount", "commissionPercent", "updatedAt", "updatedBy"]
+    },
+    "OperatorAccount": {
+      "title": "OperatorAccount",
+      "description": "Persistent cloud bingo operator account with real-time balance.",
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32,
+          "pattern": "^[a-z0-9_.-]+$",
+          "description": "Immutable lowercase operator username (matches document ID)."
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Display label for the operator."
+        },
+        "ownerEmail": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Verified Google email allowed to operate this account and deduct game fees."
+        },
+        "balance": {
+          "type": "number",
+          "description": "Live available balance in Birr (>= 0)."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "blocked"],
+          "description": "Whether the operator is allowed to play."
+        },
+        "totalCredited": {
+          "type": "number",
+          "description": "Cumulative Birr credited by manager."
+        },
+        "totalDeducted": {
+          "type": "number",
+          "description": "Cumulative Birr manually deducted by manager."
+        },
+        "totalGameFees": {
+          "type": "number",
+          "description": "Cumulative house cut fees charged across games."
+        },
+        "totalBetHandled": {
+          "type": "number",
+          "description": "Cumulative gross bet handled across games."
+        },
+        "gamesCount": {
+          "type": "integer",
+          "description": "Total games played under this account."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        },
+        "lastActiveAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last game round."
+        }
+      },
+      "required": [
+        "username",
+        "displayName",
+        "ownerEmail",
+        "balance",
+        "status",
+        "totalCredited",
+        "totalDeducted",
+        "totalGameFees",
+        "totalBetHandled",
+        "gamesCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AccountTransaction": {
+      "title": "AccountTransaction",
+      "description": "Immutable financial transaction record for an operator balance.",
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32,
+          "pattern": "^[a-z0-9_.-]+$",
+          "description": "Operator username owning this transaction."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["credit", "deduct", "game_fee"],
+          "description": "Transaction type."
+        },
+        "amount": {
+          "type": "number",
+          "description": "Positive Birr amount."
+        },
+        "balanceAfter": {
+          "type": "number",
+          "description": "Resulting operator balance immediately after transaction."
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Transaction description."
+        },
+        "actorUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of authenticated user executing the transaction."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server timestamp."
+        }
+      },
+      "required": ["username", "type", "amount", "balanceAfter", "note", "actorUid", "createdAt"]
+    },
+    "GameHistoryEntry": {
+      "title": "GameHistoryEntry",
+      "description": "Completed or active bingo round entry for an operator.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique round ID matching document ID."
+        },
+        "username": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32,
+          "pattern": "^[a-z0-9_.-]+$",
+          "description": "Operator username."
+        },
+        "playedAt": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "ISO date-time string when the game started."
+        },
+        "cartelaCount": {
+          "type": "integer",
+          "description": "Number of cartelas in the round."
+        },
+        "stakeAmount": {
+          "type": "number",
+          "description": "Stake per cartela in Birr."
+        },
+        "commissionPercent": {
+          "type": "number",
+          "description": "House cut percentage applied."
+        },
+        "calledCount": {
+          "type": "integer",
+          "description": "Number of balls called (0-75)."
+        },
+        "winnerCardNumber": {
+          "type": "integer",
+          "description": "Winning cartela number or null."
+        },
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the user who recorded the round."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": [
+        "id",
+        "username",
+        "playedAt",
+        "cartelaCount",
+        "stakeAmount",
+        "commissionPercent",
+        "calledCount",
+        "winnerCardNumber",
+        "ownerUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DailyLedgerRecord": {
+      "title": "DailyLedgerRecord",
+      "description": "Permanent non-decreasing daily accounting summary for an operator.",
+      "type": "object",
+      "properties": {
+        "dateKey": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Local date key YYYY-MM-DD matching document ID."
+        },
+        "username": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32,
+          "pattern": "^[a-z0-9_.-]+$",
+          "description": "Operator username."
+        },
+        "games": {
+          "type": "integer",
+          "description": "Total games played on this date."
+        },
+        "playersBet": {
+          "type": "number",
+          "description": "Total gross bet in Birr on this date."
+        },
+        "playersWon": {
+          "type": "number",
+          "description": "Total payout to players in Birr on this date."
+        },
+        "houseProfit": {
+          "type": "number",
+          "description": "Total house profit in Birr on this date."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": ["dateKey", "username", "games", "playersBet", "playersWon", "houseProfit", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "AdminRecord" },
+      "description": "Explicit admin UID allowlist."
+    },
+    "/config/{configId}": {
+      "schema": { "$ref": "GameConfig" },
+      "description": "Global game control configuration (document ID: game)."
+    },
+    "/operators/{username}": {
+      "schema": { "$ref": "OperatorAccount" },
+      "description": "Operator accounts with real-time synced balance and accounting totals."
+    },
+    "/operators/{username}/transactions/{txId}": {
+      "schema": { "$ref": "AccountTransaction" },
+      "description": "Append-only immutable balance ledger entries."
+    },
+    "/operators/{username}/history/{historyId}": {
+      "schema": { "$ref": "GameHistoryEntry" },
+      "description": "Persistent game round history entries."
+    },
+    "/operators/{username}/daily_ledger/{dateKey}": {
+      "schema": { "$ref": "DailyLedgerRecord" },
+      "description": "Permanent non-decreasing daily profit and bet archive."
+    }
+  }
+}
